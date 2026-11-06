@@ -1,5 +1,16 @@
+# Прод на хості rubin. Образ збирає GitHub Actions і завантажує на хост.
+# Назовні порти не відкриті: запити приходять від nginx хоста через shared_net.
+# Покроково: vehicle_tracker_api/deploy/DEPLOY_RUBIN_HOST.md
 services:
   ui:
+    image: vehicle-ui:latest
     build: .
+    container_name: vehicle-ui
     restart: unless-stopped
-    network_mode: host  # доступ до backend (127.0.0.1:8000) напряму
+    mem_limit: 64m
+    networks:
+      - shared_net
+
+networks:
+  shared_net:
+    external: true
