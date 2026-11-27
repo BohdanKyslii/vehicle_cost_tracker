@@ -162,9 +162,9 @@ Frontend (`vehicle_cost_tracker`, React 19 + Vite + TanStack Query)
 
 ## Наступні кроки
 
-1. 🔴 **Завершити перенос** (`tasks.md`): паролі акаунтів, перевірка входу й
-   Mini App водія (`/driver-app`, URL у `@BotFather`), прибрати тунель
-   Cloudflare і секрет `PI_SSH_KEY`.
+1. Прибрати залишки Pi: тунель Cloudflare `prodag`, запис
+   `ssh.warehouse.mom`, секрет `PI_SSH_KEY` (паролі змінено, вхід і Mini App
+   на новому домені перевірено 2026-11-27).
 2. Дозалити дані, яких немає в БД: накладні після 08.09.2026, відправлення
    перевізників після 30.09.2026, вартість НП (`/carriers/import-costs`,
    імпорт 05.10 був лише на Pi).
