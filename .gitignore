@@ -34,3 +34,19 @@ documents/**/*.xls
 documents/**/*.xlsx
 documents/**/*.csv
 documents/file_1C/
+documents/**/*.pdf
+documents/**/*.bak
+*.bak
+
+# Дампи й бекапи БД — реальні дані, репозиторій публічний
+*.dump
+*.backup
+dump-*.sql
+
+# Статичний прототип лендінгу (07.2026), не використовується застосунком
+documents/start_page/
+
+# Локальні налаштування агентів / OS
+.claude/settings.local.json
+Thumbs.db
+desktop.ini

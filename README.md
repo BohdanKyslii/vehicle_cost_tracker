@@ -1,75 +1,56 @@
-# React + TypeScript + Vite
+# Vehicle Cost Tracker — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React PWA для обліку транспортних витрат: екран водія (події маршруту,
+QR-сканер накладних, Telegram Mini App), автопарк і місячні витрати для
+логіста, реєстр накладних з 1С, найманий транспорт, служби доставки
+(Нова Пошта), довідники `/panel` і аналітика.
 
-Currently, two official plugins are available:
+> ⚠️ **Стан на 2026-11-27: прод не працює.** Raspberry Pi
+> (`warehouse.mom`) зламався, дані на ньому втрачено. Перенесення на хост
+> rubin підготовлено в гілці `feat/deploy-rubin-host` обох репозиторіїв
+> (інструкція — `deploy/DEPLOY_RUBIN_HOST.md` у бекенді), ще не виконано.
+> `Dockerfile`, `docker-compose.yml`, `nginx.conf` і workflow у `main`
+> досі описують старий Pi.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Бекенд (Django + DRF) — окремий репозиторій
+[`vehicle_tracker_api`](https://github.com/BohdanKyslii/vehicle_tracker_api).
+Типи синхронізуються вручну: `src/types/index.ts` ↔ Django-серіалізатори.
 
-## React Compiler
+## Стек
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React 19 + TypeScript + Vite, TanStack Query v5, React Router v7,
+Tailwind CSS v4, Recharts, `vite-plugin-pwa`, `html5-qrcode`, SheetJS
+(`xlsx`) і PapaParse для імпорту файлів. Авторизація — сесія Django +
+CSRF-cookie (не JWT).
 
-## Expanding the ESLint configuration
+## Локальний запуск
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm ci
+npm run dev        # dev-сервер Vite
+npm run build      # перевірка типів (tsc -b) + збірка
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+`.env` (не в git, структура — `obsidian/env.example.md`):
+`VITE_API_BASE=http://localhost:8001/api` (бекенд на порту **8001**, не
+8000), `VITE_USE_MOCK=false`, `VITE_TELEGRAM_BOT_USERNAME`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Документація
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Що | Де |
+|---|---|
+| Покроковий гайд (Фази 1-24, пишеться руками) | `CODING_GUIDE.md` |
+| Поточний стан, задачі, рішення, журнал | `obsidian/STATE.md`, `tasks.md`, `decisions.md`, `CHANGES.md` |
+| Специфікація (бізнес-логіка, схема, типи, маршрути) | `documents/01-08_*.md` |
+| Офлайн-режим водія (не реалізовано) | `OFFLINE_MODE_GUIDE.md` |
 
-```
+`CODING_GUIDE.md` — сценарій для ручного набору коду, не changelog:
+перевіряй, що файл існує, перш ніж вважати крок виконаним.
+
+## Що не потрапляє в git / образ
+
+- `.gitignore` — `.env`, `node_modules`, `dist`, реальні бізнес-файли в
+  `documents/` (`*.xls`, `*.xlsx`, `*.csv`, `*.pdf`, `*.bak`), дампи БД.
+- `.dockerignore` — `documents/`, `obsidian/`, `*.md`, `node_modules`,
+  `.git`: у контекст збірки йде лише код.

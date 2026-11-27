@@ -1,51 +1,41 @@
+# vehicle_cost_tracker — інструкції для Claude Code
+
+> ⚠️ **Прод не працює (з 10.2026):** Raspberry Pi зламався, дані на ньому
+> втрачено. Єдина копія — локальна БД бекенду. Перенесення на хост rubin —
+> гілка `feat/deploy-rubin-host`, інструкція
+> `vehicle_tracker_api/deploy/DEPLOY_RUBIN_HOST.md`. Стан — `obsidian/STATE.md`.
+
+## Пов'язаний репозиторій
+
+**vehicle_tracker_api** (Django-бекенд) — один застосунок, розділений на
+два репо. На робочому ПК: `C:\Users\b.kysliy\PycharmProjects\vehicle_tracker_api\`
+(перевірено PowerShell 2026-11-27; шлях `C:\Users\b.kisliy\...\DjangoProject\...`,
+що стояв тут раніше, на цьому ПК не існує — можливо, інший комп'ютер).
+Windows-шляхи з `\` перевіряй через PowerShell (`Test-Path`), не Bash `ls`.
+
 ## Obsidian vault sync
-Контекст цього проєкту для Obsidian-vault живе прямо в репо: `obsidian/`
-(CLAUDE.md, tasks.md, decisions.md, env.example.md). У vault
-(`C:\Users\b.kisliy\obsidian-vault-Kyslii\`) на цю теку вказує Windows
-Junction `projects\vehicle_cost_tracker` — той самий підхід, що й для
-`vehicle_tracker_api` (там `projects\vehicle_tracker_api` — Junction на
-`task_description` всередині його репо).
 
-Раніше тут був шлях `D:\Obsidian_Kisliy\projects\vehicle_cost_tracker\` і
-розрахунок на конектор `mcp__obsidian__*` — обидва виявились недоступні з
-середовища, де працює Claude Code для цього репо (нема диска D:, конектор
-не підключений). Тому перейшли на файли в самому репо + Junction.
+Контекст проєкту для Obsidian-vault живе прямо в репо: `obsidian/`
+(`STATE.md`, `tasks.md`, `decisions.md`, `CHANGES.md`, `CLAUDE.md`,
+`AGENTS_GLOBAL.md`, `AI_AGENT_CONTEXT.md`, `env.example.md`). У vault
+(`C:\Users\b.kysliy\obsidian-vault-Kyslii\`) на цю теку вказує Windows
+Junction `projects\vehicle_cost_tracker`; для бекенду —
+`projects\vehicle_tracker_api` (Junction на його `task_description`).
 
-- Коли просять "онови obsidian" / "sync obsidian" — прочитай актуальний стан
-  цього репо (структура, git log, CODING_GUIDE.md, documents/) і перепиши
-  ці 4 файли напряму (Read/Write) в `obsidian/` — без MCP, це і є vault-контент.
-- В `env.example.md` — тільки СТРУКТУРА `.env` (імена змінних + призначення),
+- "Онови obsidian" / "sync obsidian" — прочитай актуальний стан репо
+  (git log, `CODING_GUIDE.md`, `documents/`) і перепиши файли в `obsidian/`
+  напряму (Read/Write), без MCP.
+- `env.example.md` — лише структура `.env` (імена змінних і призначення),
   без значень і секретів.
-- Онови ці файли одразу наприкінці сесії, якщо було зроблено значущу зміну
-  (задача, архітектурне рішення, зміна `.env`) — не відкладай.
-- Якщо Junction колись зникне (нове клонування репо, нова машина) —
-  перестворити: `New-Item -ItemType Junction -Path "C:\Users\b.kisliy\obsidian-vault-Kyslii\projects\vehicle_cost_tracker" -Target "<шлях-до-репо>\obsidian"`.
+- Оновлюй ці файли наприкінці сесії зі значущою зміною — не відкладай.
+- Якщо Junction зникне — перестворити:
+  `New-Item -ItemType Junction -Path "C:\Users\b.kysliy\obsidian-vault-Kyslii\projects\vehicle_cost_tracker" -Target "<шлях-до-репо>\obsidian"`.
 
-Пов'язаний репозиторій: **vehicle_tracker_api** (Django-бекенд,
-`C:\Users\b.kisliy\PycharmProjects\DjangoProject\vehicle_tracker_api\`) —
-це один застосунок, розділений на два репо. Vault-контекст бекенду: тека
-`projects\vehicle_tracker_api` у тому ж vault (Junction на
-`task_description` в бекенд-репо).
+## Правила
 
-> **Виправлено 2026-08-30 (третій раз — цього разу з поясненням, чому
-> нотатка сама собі суперечила двічі поспіль):** правильний шлях —
-> `C:\Users\b.kisliy\PycharmProjects\DjangoProject\vehicle_tracker_api\`
-> (юзернейм "kisliy" через "і", і ПІД ПІДТЕКОЮ `DjangoProject\`). Це
-> підтверджено 2026-08-30 напряму через `PowerShell`
-> (`Get-ChildItem "C:\Users"`, `Get-ChildItem
-> ...\PycharmProjects\DjangoProject`) — репо реально там, з git-історією
-> й незакомiченими змінами на момент перевірки.
->
-> **Чому цей шлях "виправляли" в хибний бік двічі (24.08 → 28.08):**
-> обидві попередні "перевірки напряму" робились через `Bash`-інструмент
-> (Git Bash/POSIX sh), а не `PowerShell`. У POSIX-шеллі зворотний слеш
-> — escape-символ, тому `ls "C:\Users\b.kisliy\..."` в Bash ненадійний:
-> може мовчки з'їсти частину шляху або дати хибний "No such file or
-> directory" на РЕАЛЬНО існуючій теці (і навпаки — хибний "успіх" на
-> неіснуючій). Сесія 28.08 отримала саме таку хибну відповідь, повірила
-> їй як "перевірено трьома незалежними джерелами" і записала сюди
-> протилежне до істини. **Правило на майбутнє:** перевіряти
-> Windows-шляхи з `\` через `PowerShell`-інструмент
-> (`Get-ChildItem`/`Test-Path`), не через `Bash`/`ls` — або передавати в
-> Bash шлях з прямими слешами (`C:/Users/...`).
-
+- Репозиторій **публічний**: реальні бізнес-файли (Excel/CSV/PDF з 1С і НП,
+  дампи БД) лише в `documents/` під `.gitignore`, ніколи не комітити.
+- `CODING_GUIDE.md` — гайд для ручного набору, не changelog.
+- Маршрут `/driver-app` і `src/api/cars.ts` двічі губили при переписуванні
+  `App.tsx` — звіряй після кожного великого рефакторингу.
+- Перед комітом: `npm run build` (включає `tsc -b`) і `npm run lint`.

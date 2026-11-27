@@ -1,5 +1,12 @@
 # Vehicle Cost Tracker — Сторінки та маршрутизація
 
+> 🔄 **2026-11-27:** опис "`PlaceholderPage` майже скрізь" застарів. Реально
+> готові `/driver`, `/fleet`, `/hired`, `/costs`, `/waybills` (список, деталі,
+> імпорт, нерозподілені), `/carriers`, `/panel`, `/analytics/cars`,
+> `/analytics/carriers`. Заглушки лишились лише на `/waybills/returns` і
+> `/analytics/{hired,companies,categories,products,customers}`. Джерело
+> правди — `src/App.tsx`.
+
 > ✅ Резинхронізовано 2026-08-24 з реальним `src/App.tsx`. Оригінальний
 > план (нижче) мав інші компоненти на кожному маршруті — фактичний код
 > зараз рендерить `PlaceholderPage` майже скрізь, крім водія й накладних.

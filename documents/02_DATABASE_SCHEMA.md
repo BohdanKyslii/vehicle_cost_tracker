@@ -1,5 +1,11 @@
 # Vehicle Cost Tracker — Схема бази даних (PostgreSQL)
 
+> 🔄 **2026-11-27:** твердження нижче, що `products`/`customers`/`stores`/
+> `hired_transport_trips`/`carrier_shipments` "лише план" і без UI, застаріли —
+> усі ці таблиці реалізовані в бекенді й мають сторінки (`/panel`, `/hired`,
+> `/carriers`). Актуальна схема — `vehicle_tracker_api/task_description/transport/02_DATABASE_SCHEMA.md`
+> і міграції бекенду.
+
 > ⚠️ **Статус (резинхронізовано 2026-08-24):** це оригінальний план схеми,
 > написаний до старту кодингу. Реальна БД живе в окремому репозиторії
 > **`vehicle_tracker_api`** (Django + DRF), її джерело правди —
