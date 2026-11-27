@@ -7,21 +7,20 @@
 
 **Останнє оновлення:** 2026-11-27
 
-> **Спершу прочитай це.** Raspberry Pi зламався, прод `warehouse.mom`
-> не працює, дані на ньому втрачено. Єдина копія даних — локальна БД
-> бекенду (дампи `pg_dump` від 2026-11-14 у
-> `vehicle_tracker_api/task_description/dump-*.sql`, не в git). Перенесення
-> на хост rubin підготовлено у гілці `feat/deploy-rubin-host` обох репо, ще
-> не виконано; інструкція `vehicle_tracker_api/deploy/DEPLOY_RUBIN_HOST.md`.
-> Згадки про Pi нижче описують старий стан.
+> **Спершу прочитай це.** З 2026-11-27 прод `warehouse.mom` працює на хості
+> rubin: контейнер `vehicle-ui` (nginx зі статикою) за nginx репозиторію
+> `rubin_wine`, деплой — push у `main` → GitHub Actions (збирає образ і
+> вантажить на хост). Інструкція й відкат —
+> `vehicle_tracker_api/deploy/DEPLOY_RUBIN_HOST.md`. Згадки про Raspberry Pi
+> нижче описують старий стан.
 
 ---
 
 ## Поточна фаза
 
-Frontend (`vehicle_cost_tracker`, React 19 + Vite + TanStack Query) був
-розгорнутий на Raspberry Pi (`warehouse.mom`, Docker Compose, nginx) до
-його поломки (див. вище). Бекенд — окремий репозиторій
+Frontend (`vehicle_cost_tracker`, React 19 + Vite + TanStack Query)
+розгорнутий на хості rubin (`warehouse.mom`, контейнер `vehicle-ui`); до
+10.2026 — Raspberry Pi. Бекенд — окремий репозиторій
 `vehicle_tracker_api` (`C:\Users\b.kysliy\PycharmProjects\vehicle_tracker_api\`
 на робочому ПК), Django+DRF, сесійна авторизація.
 
@@ -155,23 +154,28 @@ Frontend (`vehicle_cost_tracker`, React 19 + Vite + TanStack Query) був
   переносу); `documents/start_page/` (статичний прототип лендінгу з
   07.2026, ніде не використовується) прибрано з git, лишено на диску.
 
+- **2026-11-27: прод перенесено на хост rubin.** `feat/deploy-rubin-host`
+  злито в `main`; `VITE_*` вшиті в `Dockerfile` (`https://warehouse.mom/api`,
+  бот `driver_car_bot`); у фронтенду власний deploy-ключ. Сертифікат Let's
+  Encrypt `warehouse.mom` + `www`, nginx — MR у `rubin_wine`. Деталі —
+  `vehicle_tracker_api/task_description/STATE.md`.
+
 ## Наступні кроки
 
-1. 🔴 **Перенесення на rubin і відновлення даних з дампу** — за
-   `DEPLOY_RUBIN_HOST.md`. Злиття `feat/deploy-rubin-host` → `main`:
-   чекати конфліктів у `obsidian/STATE.md`/`CHANGES.md`/`tasks.md`
-   (оновлювались паралельно 2026-11-27).
-2. Після переносу — дозалити дані, яких немає в локальній БД: накладні
-   після 08.09.2026, відправлення перевізників після 30.09.2026, вартість
-   НП (`/carriers/import-costs`, імпорт 05.10 був лише на Pi).
-3. Перевірити Mini App водія на новому домені (`/driver-app`).
+1. 🔴 **Завершити перенос** (`tasks.md`): паролі акаунтів, перевірка входу й
+   Mini App водія (`/driver-app`, URL у `@BotFather`), прибрати тунель
+   Cloudflare і секрет `PI_SSH_KEY`.
+2. Дозалити дані, яких немає в БД: накладні після 08.09.2026, відправлення
+   перевізників після 30.09.2026, вартість НП (`/carriers/import-costs`,
+   імпорт 05.10 був лише на Pi).
+3. Відкладено: пошта на домені `@warehouse.mom` (cPanel) — окрема зміна
+   DNS, див. `tasks.md`.
 4. Аналітика `hired`/`companies`/`categories`/`products`/`customers` і
    `/waybills/returns` — досі `PlaceholderPage`.
 5. Офлайн-режим водія — `OFFLINE_MODE_GUIDE.md`, не розпочато.
 
 ## Відомі блокери
 
-- **Немає проду** (Pi зламався, перенос не виконано).
 - Раніше двічі губили маршрут `/driver-app` і `src/api/cars.ts` при
   рефакторингах `App.tsx` — позначено коментарем `⚠️ НЕ ВИДАЛЯТИ`,
   звіряти при кожному великому переписуванні `App.tsx`.
